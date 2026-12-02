@@ -1,0 +1,8 @@
+date,amount,currency,description,external_id,reference
+2026-05-04,4500.00,BRL,PIX RECEBIDO Cliente Horizonte Ltda,FIT-20260504-01,INV-8801
+2026-05-05,-1250.00,BRL,TED ENVIADA Distribuidora Norte,FIT-20260505-01,PO-410
+2026-05-06,-349.80,BRL,PAGTO Cloud Hosting Brasil Servicos,FIT-20260506-01,
+2026-05-07,1850.00,BRL,Liquidacao Adquirente Cartao Lote 07,FIT-20260507-01,SETTLE-07
+2026-05-08,-42.90,BRL,Tarifa Pacote Bancario Mensal,FIT-20260508-01,
+2026-05-09,-180.00,BRL,Debito Automatico Energia Matriz,FIT-20260509-01,
+2026-05-09,-180.00,BRL,Debito Automatico Energia Matriz,FIT-20260509-02,

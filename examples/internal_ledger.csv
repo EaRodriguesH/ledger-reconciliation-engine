@@ -1,0 +1,8 @@
+date,amount,currency,description,external_id,reference
+2026-05-04,4500.00,BRL,Fatura Cliente Horizonte Ltda,FIT-20260504-01,INV-8801
+2026-05-04,-1250.00,BRL,Compra Estoque Distribuidora Norte,LED-002,
+2026-05-05,-350.00,BRL,Cloud Hosting Brasil Servicos Mensal,LED-003,
+2026-05-06,500.00,BRL,Venda Cartao Pedido 701,LED-004,
+2026-05-06,650.00,BRL,Venda Cartao Pedido 702,LED-005,
+2026-05-07,700.00,BRL,Venda Cartao Pedido 703,LED-006,
+2026-05-10,920.00,BRL,Boleto Emitido Cliente Sul Pendente,LED-007,INV-8890
