@@ -29,9 +29,9 @@ _NON_CIRCULATING_ISO4217 = frozenset(
         "XUA",
     }
 )
-_CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
-_STRICT_DECIMAL_RE = re.compile(r"^[+-]?\d+(?:\.\d{1,2})?$")
-_COMMA_DECIMAL_RE = re.compile(r"^[+-]?\d+,\d{1,2}$")
+_CURRENCY_RE = re.compile(r"^[A-Z]{3}$", re.ASCII)
+_STRICT_DECIMAL_RE = re.compile(r"^[+-]?[0-9]+(?:\.[0-9]{1,2})?$", re.ASCII)
+_COMMA_DECIMAL_RE = re.compile(r"^[+-]?[0-9]+,[0-9]{1,2}$", re.ASCII)
 
 
 def validate_currency(code: str) -> str:

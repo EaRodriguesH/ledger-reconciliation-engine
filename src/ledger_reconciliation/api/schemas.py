@@ -70,8 +70,9 @@ class MatchConfigInput(StrictModel):
     amount_tolerance_cents: int = Field(default=0, ge=0, le=1_000_000)
     min_description_similarity: float = Field(default=0.65, ge=0.0, le=1.0)
     group_date_tolerance_days: int = Field(default=2, ge=0, le=30)
-    max_group_size: int = Field(default=5, ge=2, le=10)
-    max_group_candidates: int = Field(default=25, ge=2, le=100)
+    max_group_size: int = Field(default=5, ge=2, le=6)
+    max_group_candidates: int = Field(default=25, ge=2, le=40)
+    max_group_combinations: int = Field(default=50_000, ge=100, le=100_000)
 
 
 class ReconciliationRequest(StrictModel):

@@ -56,6 +56,10 @@ def test_parse_money_rejects_floats_bools_and_extra_decimals() -> None:
         parse_money_to_cents("")
     with pytest.raises(InvalidMoneyError):
         parse_money_to_cents(str(MAX_ABS_CENTS))
+    with pytest.raises(InvalidMoneyError):
+        parse_money_to_cents("\uff11\uff10.00")
+    with pytest.raises(InvalidMoneyError):
+        parse_money_to_cents("\uff11\uff10,\uff10\uff10")
 
 
 def test_parse_money_supports_comma_decimal_and_formats_cleanly() -> None:

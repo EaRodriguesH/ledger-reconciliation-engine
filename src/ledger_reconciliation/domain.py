@@ -114,6 +114,7 @@ class MatchConfig:
     group_date_tolerance_days: int = 2
     max_group_size: int = 5
     max_group_candidates: int = 25
+    max_group_combinations: int = 50_000
 
     def __post_init__(self) -> None:
         if self.date_tolerance_days < 0 or self.date_tolerance_days > 30:
@@ -126,10 +127,12 @@ class MatchConfig:
             raise ValueError("min_description_similarity must be between 0.0 and 1.0.")
         if self.group_date_tolerance_days < 0 or self.group_date_tolerance_days > 30:
             raise ValueError("group_date_tolerance_days must be between 0 and 30.")
-        if self.max_group_size < 2 or self.max_group_size > 10:
-            raise ValueError("max_group_size must be between 2 and 10.")
-        if self.max_group_candidates < 2 or self.max_group_candidates > 100:
-            raise ValueError("max_group_candidates must be between 2 and 100.")
+        if self.max_group_size < 2 or self.max_group_size > 6:
+            raise ValueError("max_group_size must be between 2 and 6.")
+        if self.max_group_candidates < 2 or self.max_group_candidates > 40:
+            raise ValueError("max_group_candidates must be between 2 and 40.")
+        if self.max_group_combinations < 100 or self.max_group_combinations > 100_000:
+            raise ValueError("max_group_combinations must be between 100 and 100_000.")
 
 
 @dataclass(frozen=True, slots=True)

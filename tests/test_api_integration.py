@@ -187,6 +187,16 @@ def test_api_validation_errors_and_json_ledger_import(tmp_path: Path) -> None:
         missing = client.get("/api/v1/reconciliations/99999")
         assert missing.status_code == 404
 
+        # Oversized grouping parameters rejected -> 422
+        bad_group = client.post(
+            "/api/v1/reconciliations",
+            json={
+                "account_id": "acct-json",
+                "config": {"max_group_size": 10, "max_group_candidates": 100},
+            },
+        )
+        assert bad_group.status_code == 422
+
         # List endpoints
         assert client.get("/api/v1/imports?account_id=acct-json").json()["total"] == 1
         assert client.get("/api/v1/reconciliations?account_id=acct-json").json()["total"] == 0

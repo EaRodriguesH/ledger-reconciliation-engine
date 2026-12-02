@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import time
 from datetime import date, timedelta
 
 from hypothesis import given, settings
@@ -112,6 +113,27 @@ def test_grouped_many_to_one_layer() -> None:
     assert outcome.matches[0].bank_tx_ids == (1, 2)
     assert outcome.matches[0].ledger_tx_ids == (10,)
     assert outcome.discrepancies == ()
+
+
+def test_grouped_layer_respects_combination_budget_worst_case() -> None:
+    # Unsolvable odd target with 60 even smaller ledger entries of same sign
+    bank = [_tx(1, TransactionSource.BANK, 10, 999_999, "Lote Sem Soma Exata")]
+    ledger = [
+        _tx(100 + i, TransactionSource.LEDGER, 10, 200 * (i + 1), f"Venda {i}") for i in range(60)
+    ]
+    cfg = MatchConfig(
+        max_group_size=6,
+        max_group_candidates=40,
+        max_group_combinations=50_000,
+    )
+    started = time.perf_counter()
+    outcome = reconcile_transactions(bank, ledger, config=cfg)
+    elapsed = time.perf_counter() - started
+
+    assert elapsed < 1.0
+    assert outcome.matches == ()
+    assert outcome.unmatched_bank_ids == (1,)
+    assert len(outcome.unmatched_ledger_ids) == 60
 
 
 @st.composite

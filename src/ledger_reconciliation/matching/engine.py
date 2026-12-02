@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Sequence
 from itertools import combinations
+from math import comb
 
 from ledger_reconciliation.domain import (
     DiscrepancyCandidate,
@@ -235,9 +236,20 @@ def _find_exact_subset(
     best_subset: tuple[EngineTransaction, ...] | None = None
     best_rank: tuple[int, int, float, tuple[int, ...]] | None = None
 
+    remaining_budget = config.max_group_combinations
     max_size = min(config.max_group_size, len(bounded))
     for size in range(2, max_size + 1):
-        for combo in combinations(bounded, size):
+        if remaining_budget <= 0:
+            break
+        # Bound candidate slice for this cardinality so work stays strictly within budget
+        effective_count = len(bounded)
+        while effective_count > size and comb(effective_count, size) > remaining_budget:
+            effective_count -= 1
+        if comb(effective_count, size) > remaining_budget:
+            break
+
+        for combo in combinations(bounded[:effective_count], size):
+            remaining_budget -= 1
             if sum(tx.amount_cents for tx in combo) != target.amount_cents:
                 continue
             max_day_diff = max(_date_diff(target, tx) for tx in combo)

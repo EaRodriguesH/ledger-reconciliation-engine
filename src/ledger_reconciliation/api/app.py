@@ -323,6 +323,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
             group_date_tolerance_days=body.config.group_date_tolerance_days,
             max_group_size=body.config.max_group_size,
             max_group_candidates=body.config.max_group_candidates,
+            max_group_combinations=body.config.max_group_combinations,
         )
         run = svc.run_reconciliation(
             account_id=body.account_id,
@@ -463,6 +464,3 @@ def _serialize_run_detail(run: Any) -> dict[str, Any]:
         "created_at": run.created_at.isoformat(),
         "completed_at": run.completed_at.isoformat() if run.completed_at else None,
     }
-
-
-app = create_app()

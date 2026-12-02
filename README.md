@@ -10,7 +10,7 @@ Equipes financeiras precisam confrontar diariamente o extrato bancário com o ra
 - **Precisão monetária exata**: valores monetários validados com `Decimal` na borda e armazenados/calculados exclusivamente em **centavos inteiros (`int`)** — sem `float` em nenhum cálculo financeiro.
 - **Idempotência em dois níveis**:
   - Por lote (`Idempotency-Key` com detecção de conflito `409` em payload divergente + `SHA-256` do conteúdo por conta/fonte).
-  - Por transação (`fingerprint` determinístico via `external_id`/`FITID` ou chave canônica com índice de ocorrência), evitando duplicidade mesmo ao importar CSV e OFX sobrepostos.
+  - Por transação (`fingerprint` determinístico via `external_id`/`FITID` quando presente, ou chave canônica por data/valor/descrição normalizada/índice de ocorrência), evitando duplicidade inclusive entre CSV e OFX sobrepostos que compartilhem `external_id`/`FITID`.
 - **Pipeline de matching em 4 camadas**:
   1. `EXACT`: mesmo valor, mesma data e mesmo identificador (`external_id`/`reference`) ou descrição normalizada.
   2. `AMOUNT_DATE_TOLERANCE`: mesmo valor dentro da janela configurável de dias (`date_tolerance_days`), desempatado por proximidade de data e similaridade textual.
@@ -67,7 +67,7 @@ flowchart LR
 1. **Centavos inteiros (`int`) + `Decimal` na borda**: evita erros binários de ponto flutuante (`0.1 + 0.2 != 0.3`). Valores com mais de 2 casas decimais, `float`, `bool`, `NaN` ou `Infinity` são rejeitados explicitamente em vez de arredondados silenciosamente.
 2. **Determinismo e independência de ordem**: todas as listas de transações são ordenadas por chave canônica antes de cada camada e todos os empates usam critérios determinísticos. Propriedades verificadas por testes *property-based* com **Hypothesis** (conservação monetária exata, ausência de *double-matching* e invariância sob permutação).
 3. **Parser OFX puro Python**: suporta tanto OFX 1.x (SGML sem tags de fechamento, incluindo `CHARSET:1252`) quanto OFX 2.x (XML) sem dependências nativas frágeis.
-4. **Controle de complexidade no agrupamento 1:N / N:1**: a busca de subconjuntos limita a janela de datas, o tamanho máximo do grupo (`max_group_size`) e o número máximo de candidatos (`max_group_candidates`), exigindo mesmo sinal e soma exata em centavos.
+4. **Controle de complexidade no agrupamento 1:N / N:1**: a busca de subconjuntos limita a janela de datas, o tamanho máximo do grupo (`max_group_size <= 6`), o número máximo de candidatos (`max_group_candidates <= 40`) e impõe um orçamento explícito de combinações avaliadas (`max_group_combinations`, padrão `50.000`, teto `100.000`), exigindo mesmo sinal e soma exata em centavos.
 5. **Migrações SQL versionadas**: o esquema é aplicado de forma atômica e idempotente por `db/migrations.py` com controle na tabela `schema_migrations` e `PRAGMA foreign_keys=ON` / `journal_mode=WAL`.
 6. **Segurança na borda HTTP e CSV**: respostas de erro no padrão RFC 7807 (`application/problem+json`), validação estrita Pydantic v2 (`extra="forbid"`), limite de 10 MiB por upload, bloqueio de *path traversal* e bytes `NUL`, e neutralização de fórmulas (`=`, `+`, `-`, `@`) na exportação CSV.
 
@@ -178,7 +178,9 @@ Reconciliation Run #1 (corp-brl-01) - COMPLETED
 ## Limitações conhecidas
 
 - O banco padrão é **SQLite**, adequado para execução local, CLI e instâncias individuais; para alta concorrência multi-nó, recomenda-se adaptar a URL de conexão e constraints para PostgreSQL.
-- O agrupamento 1:N / N:1 exige soma exata em centavos dentro do mesmo sinal e moeda, limitado por `max_group_size` (padrão 5) e `max_group_candidates` (padrão 25) para manter o tempo de execução previsível.
+- O agrupamento 1:N / N:1 exige soma exata em centavos dentro do mesmo sinal e moeda, limitado por `max_group_size` (padrão 5, máximo 6), `max_group_candidates` (padrão 25, máximo 40) e orçamento `max_group_combinations` (padrão 50.000, máximo 100.000) para manter o tempo de execução previsível.
+- A camada 2 (`AMOUNT_DATE_TOLERANCE`) concilia transações de mesmo valor dentro da janela de tolerância de dias mesmo quando as descrições diferem; caso a conta tenha múltiplos pagamentos distintos de mesmo valor no mesmo intervalo, recomenda-se reduzir `date_tolerance_days` ou priorizar identificadores (`external_id`/`reference`).
+- A deduplicação automática entre arquivos de formatos diferentes (ex.: CSV e OFX sobrepostos) depende de ambos informarem o mesmo `external_id`/`FITID` (ou gerarem exatamente a mesma data, valor e descrição normalizada).
 - A API não implementa autenticação própria nesta versão, assumindo execução em rede interna ou atrás de um gateway/proxy autenticador.
 
 ## Licença
